@@ -45,20 +45,26 @@ export function buildPlan({ level, minutes }, comeback = false) {
 /** 1 rep = 1 metre. Comeback reps count double. */
 export const metresFor = (reps, comeback) => reps * (comeback ? 2 : 1);
 
-/** Angle in degrees at point b, used for the knee (hip, knee, ankle). */
-export function angle(a, b, c) {
-  const d = Math.abs(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x)) * 180 / Math.PI;
-  return d > 180 ? 360 - d : d;
+/**
+ * Thigh height compared with shin height on screen. About 1 when standing, near 0 when sitting.
+ * Works facing the camera or sideways, because the hips drop towards the knees in both.
+ * y grows downwards, as in camera images.
+ */
+export function squatDepth(hip, knee, ankle) {
+  const shin = ankle.y - knee.y;
+  return shin > 0 ? (knee.y - hip.y) / shin : 1;
 }
 
-/** Counts one rep each time the knee bends (<110°) and straightens again (>155°). */
+/** Counts one rep each time the hips drop (below 0.65) and come back up (above 0.85). */
 export function createRepCounter() {
   let down = false;
-  return knee => {
-    if (knee < 110) down = true;
-    else if (knee > 155 && down) { down = false; return true; }
+  const count = depth => {
+    if (depth < 0.65) down = true;
+    else if (depth > 0.85 && down) { down = false; return true; }
     return false;
   };
+  count.isDown = () => down;
+  return count;
 }
 
 /* ---------- Invite links: squad progress travels inside the link, no server ---------- */

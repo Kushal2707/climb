@@ -1,5 +1,5 @@
 // Squat counting with Google's MediaPipe Pose model. Video stays on the phone; nothing is uploaded.
-import { angle, createRepCounter } from './logic.js';
+import { squatDepth, createRepCounter } from './logic.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -48,12 +48,11 @@ export function startSquatCamera(video, onRep, onStatus) {
           const seen = leg => Math.min(...leg.map(i => pose[i].visibility ?? 0));
           const leg = pose && LEGS.reduce((a, b) => (seen(b) > seen(a) ? b : a));
           if (leg && seen(leg) > 0.5) {
-            // Landmarks are 0–1, so scale by video size to get true angles
-            const [h, k, a] = leg.map(i => ({ x: pose[i].x * video.videoWidth, y: pose[i].y * video.videoHeight }));
-            onStatus('I can see you. Squat when ready.');
-            if (count(angle(h, k, a))) onRep();
+                        const [h, k, a] = leg.map(i => pose[i]);
+            if (count(squatDepth(h, k, a))) onRep();
+            onStatus(count.isDown() ? 'Good. Now stand up fully.' : 'I can see you. Sit down low.');
           } else {
-            onStatus('Step back until hips, knees and feet show. Turn slightly sideways.');
+            onStatus('Step back until your hips, knees and feet all show.');
           }
         }
         frame = requestAnimationFrame(tick);

@@ -8,10 +8,11 @@ test('comeback only after a missed day', () => {
   assert.equal(L.isComeback('2026-12-27', '2026-12-29'), true);
   assert.equal(L.isComeback('', '2026-12-29'), false);
 });
-test('knee bend then straighten counts one rep', () => {
+test('hips dropping then rising counts one rep', () => {
   const count = L.createRepCounter();
-  assert.deepEqual([170, 130, 90, 100, 170, 175].map(count), [false, false, false, false, true, false]);
-  assert.equal(Math.round(L.angle({ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 })), 90);
+  assert.deepEqual([1, 0.8, 0.4, 0.7, 1, 1].map(count), [false, false, false, false, true, false]);
+  assert.equal(L.squatDepth({ y: 0.4 }, { y: 0.6 }, { y: 0.8 }).toFixed(1), '1.0');
+  assert.equal(L.squatDepth({ y: 0.6 }, { y: 0.6 }, { y: 0.8 }), 0);
 });
 test('invite link round trip and merge', () => {
   const data = L.decodeInvite(L.encodeInvite('s1', [{ id: 'a', name: 'ನಿಶಾ', metres: 30, last: '2026-12-29' }]));
